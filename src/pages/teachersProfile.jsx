@@ -17,6 +17,7 @@ const TeachersProfile = () => {
   const [error, setError] = useState("");
   const [isOwner, setIsOwner] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [message, setMessage] = useState({ text: "", type: "" });
 
   const userRole = localStorage.getItem("userRole"); // Retrieve user role (student or teacher)
 
@@ -83,9 +84,10 @@ const TeachersProfile = () => {
         createdBy: auth.currentUser.uid,
       });
 
-      alert("Profile updated successfully!");
+      setMessage({ text: "Profile updated successfully!", type: "success" });
       setIsEditing(false);
       setError("");
+      setTimeout(() => setMessage({ text: "", type: "" }), 4000);
     } catch (err) {
       setError("Failed to update profile. Please try again.");
       console.error(err);
@@ -101,9 +103,9 @@ const TeachersProfile = () => {
   }
 
   return (
-    <div className="max-w-xl mx-auto p-6 bg-white shadow mt-10 rounded">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold mb-6">Teacher Profile</h2>
+    <div className="max-w-4xl mx-auto p-6 mt-10">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-bold">Teacher Profile</h2>
         {isOwner && !isEditing && (
           <button
             onClick={() => setIsEditing(true)}
@@ -114,107 +116,151 @@ const TeachersProfile = () => {
         )}
       </div>
 
-      {isEditing ? (
-        <form onSubmit={handleSubmit} className="space-y-4 py-5">
-          <input
-            type="text"
-            placeholder="Teacher Name"
-            className="w-full border px-3 py-2 rounded"
-            value={teacherName}
-            onChange={(e) => setTeacherName(e.target.value)}
-          />
-          <input
-            type="text"
-            placeholder="Profile Pic URL"
-            className="w-full border px-3 py-2 rounded"
-            value={teacherImage}
-            onChange={(e) => setTeacherImage(e.target.value)}
-          />
-          <input
-            type="text"
-            placeholder="Subjects (e.g. Math, Physics)"
-            className="w-full border px-3 py-2 rounded"
-            value={subjects}
-            onChange={(e) => setSubjects(e.target.value)}
-          />
-          <input
-            type="text"
-            placeholder="Topic Name"
-            className="w-full border px-3 py-2 rounded"
-            value={topicName}
-            onChange={(e) => setTopicName(e.target.value)}
-          />
-          <textarea
-            placeholder="Description of the Topic"
-            className="w-full border px-3 py-2 rounded"
-            rows={4}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-          <input
-            type="text"
-            placeholder="testId"
-            className="w-full border px-3 py-2 rounded"
-            value={testId}
-            onChange={(e) => setTestId(e.target.value)}
-          />
-          <div className="flex space-x-4">
-            <button
-              type="submit"
-              className="bg-blue-600 flex items-center justify-center text-white font-semibold rounded px-2 py-2 w-full text-lg"
-            >
-              Update Profile
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsEditing(false)}
-              className="bg-gray-600 flex items-center justify-center text-white font-semibold rounded px-2 py-2 w-full text-lg"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      ) : (
-        <div className="space-y-4">
-          <div className="flex flex-row gap-4 items-center">
-            <div>
-                <h3 className="font-semibold">Profile Image:</h3>
-                <img src={teacherImage} alt={teacherName} className="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover flex-shrink-0" />
-            </div>
-            <div className="flex flex-col">
-                <h2 className="text-xl sm:text-2xl font-bold mb-1">{teacherName}</h2>
-                <p className="text-gray-600 text-sm sm:text-base mb-4">
-                    Subjects: {subjects}
-                </p>
-            </div>
-          </div>
-          <div className="font-semibold text-base sm:text-lg text-blue-600 mb-2">
-            <p>Topic: {topicName}</p>
-          </div>
-          <div className="text-gray-800 text-sm sm:text-base leading-relaxed">
-            <p>{description}</p>
-          </div>
-          <div className="text-gray-600 text-lg font-semibold sm:text-base mb-4">
-            <p>testId: {testId}</p>
-          </div>
-          <Link to={`/video-call/${testId}`} className='bg-red-600 flex items-center justify-center text-white font-semibold mb-5 rounded px-2 py-2 w-full text-lg'>
-              1:1 Video Session
-          </Link>
+      {/* inline message */}
+      {message.text && (
+        <div
+          className={`mb-4 p-3 rounded ${message.type === "success" ? "bg-green-50 border border-green-200 text-green-800" : "bg-red-50 border border-red-200 text-red-800"}`}
+        >
+          {message.text}
         </div>
       )}
-      {userRole === "student" && (
-          <div className="mt-6 flex flex-col justify-center my-5">
-            <div className='bg-gray-900 flex flex-row items-center justify-center gap-5 text-white font-semibold mb-5 rounded px-2 py-2 w-full text-lg'>
-              <Link to='/ask-doubt'>
-                Ask Your Doubt
-              </Link>
-              <img className='h-6 w-6 mt-1' src="https://img.icons8.com/?size=100&id=eoxMN35Z6JKg&format=png&color=000000" alt="" />
-            </div>
-            <Link className='bg-blue-600 flex items-center justify-center text-white font-semibold mb-5 rounded px-2 py-2 w-full text-lg' to='/students-test'>
-              Give a Test
-            </Link>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left: profile card */}
+        <aside className="col-span-1 bg-white shadow rounded-lg p-5 flex flex-col items-center text-center">
+          <img src={teacherImage} alt={teacherName} className="w-28 h-28 rounded-full object-cover mb-4" />
+          <h3 className="text-xl font-semibold">{teacherName}</h3>
+          <p className="text-sm text-gray-600 mt-1">{subjects}</p>
+          <div className="mt-4 w-full">
+            <div className="text-sm text-gray-500">Topic</div>
+            <div className="font-medium text-gray-900">{topicName}</div>
           </div>
-        )}
+          <div className="mt-4 w-full">
+            <div className="text-sm text-gray-500">Test ID</div>
+            <div className="font-medium text-gray-900">{testId || "—"}</div>
+          </div>
+          <Link to={`/video-call/${testId}`} className="mt-5 w-full inline-flex items-center justify-center bg-red-600 text-white rounded px-3 py-2">1:1 Video Session</Link>
+        </aside>
+
+        {/* Right: editable details */}
+        <main className="col-span-2 bg-white shadow rounded-lg p-6">
+          {isEditing ? (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="flex flex-col">
+                  <span className="text-sm text-gray-600 mb-1">Teacher name</span>
+                  <input
+                    type="text"
+                    placeholder="Teacher Name"
+                    className="w-full border px-3 py-2 rounded"
+                    value={teacherName}
+                    onChange={(e) => setTeacherName(e.target.value)}
+                  />
+                </label>
+
+                <label className="flex flex-col">
+                  <span className="text-sm text-gray-600 mb-1">Profile picture URL</span>
+                  <input
+                    type="text"
+                    placeholder="Profile Pic URL"
+                    className="w-full border px-3 py-2 rounded"
+                    value={teacherImage}
+                    onChange={(e) => setTeacherImage(e.target.value)}
+                  />
+                </label>
+              </div>
+
+              <label className="flex flex-col">
+                <span className="text-sm text-gray-600 mb-1">Subjects (comma separated)</span>
+                <input
+                  type="text"
+                  placeholder="Subjects (e.g. Math, Physics)"
+                  className="w-full border px-3 py-2 rounded"
+                  value={subjects}
+                  onChange={(e) => setSubjects(e.target.value)}
+                />
+              </label>
+
+              <label className="flex flex-col">
+                <span className="text-sm text-gray-600 mb-1">Topic name</span>
+                <input
+                  type="text"
+                  placeholder="Topic Name"
+                  className="w-full border px-3 py-2 rounded"
+                  value={topicName}
+                  onChange={(e) => setTopicName(e.target.value)}
+                />
+              </label>
+
+              <label className="flex flex-col">
+                <span className="text-sm text-gray-600 mb-1">Description</span>
+                <textarea
+                  placeholder="Description of the Topic"
+                  className="w-full border px-3 py-2 rounded"
+                  rows={5}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+              </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="flex flex-col">
+                  <span className="text-sm text-gray-600 mb-1">Test ID</span>
+                  <input
+                    type="text"
+                    placeholder="testId"
+                    className="w-full border px-3 py-2 rounded"
+                    value={testId}
+                    onChange={(e) => setTestId(e.target.value)}
+                  />
+                </label>
+
+                <div className="flex items-end gap-3">
+                  <button
+                    type="submit"
+                    className="bg-blue-600 text-white font-semibold rounded px-4 py-2 w-full"
+                  >
+                    Save changes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditing(false)}
+                    className="bg-gray-200 text-gray-800 rounded px-4 py-2 w-full"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </form>
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-lg font-semibold">About this topic</h3>
+                <p className="mt-2 text-gray-700">{description || "No description provided."}</p>
+              </div>
+
+              <div>
+                <h4 className="text-sm text-gray-500">Subjects</h4>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {subjects.split(",").map((s, i) => (
+                    <span key={i} className="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded">{s.trim()}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-4">
+                <Link to={`/video-call/${testId}`} className="inline-flex items-center px-4 py-2 bg-red-600 text-white rounded">1:1 Video Session</Link>
+                {userRole === "student" && (
+                  <>
+                    <Link to="/ask-doubt" className="inline-flex items-center px-4 py-2 bg-gray-900 text-white rounded">Ask Your Doubt</Link>
+                    <Link to="/students-test" className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded">Give a Test</Link>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 };
