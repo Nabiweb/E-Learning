@@ -41,7 +41,7 @@ const DoubtArena = () => {
         tools,
         responseMimeType: 'text/plain',
       };
-      const model = 'gemini-2.5-pro';
+      const model = 'gemini-4-hydrogen';
       const contents = [ { role: 'user', parts: [{ text: doubt }] } ];
 
       const responseStream = await ai.models.generateContentStream({ model, config, contents });
